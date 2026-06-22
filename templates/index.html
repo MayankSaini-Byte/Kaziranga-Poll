@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaziranga House | Polling & Events</title>
+    <!-- Use Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Inter:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmxc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div class="landing-container">
+        <!-- Background Image overlay -->
+        <div class="hero-bg"></div>
+        <div class="glass-overlay"></div>
+
+        <main class="hero-content" style="padding-top: 10vh;">
+            <div class="hero-logo-container" style="margin-bottom: 2rem;">
+                <img src="/static/images/logo.png" alt="Kaziranga Logo"
+                    style="height: 120px; width: 120px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.2); box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            </div>
+
+            <h1 class="hero-title"
+                style="font-family: 'Times New Roman', serif; font-size: 5rem; color: #e8f5e9; text-shadow: 0 4px 15px rgba(0,0,0,0.5);">
+                Kaziranga House</h1>
+
+            <div
+                style="width: 200px; height: 3px; background: linear-gradient(90deg, transparent, #81c784, transparent); margin: 0 auto 2rem auto;">
+            </div>
+
+            <p class="hero-subtitle"
+                style="letter-spacing: 0.3em; font-weight: 700; color: #a5d6a7; text-transform: uppercase; font-size: 1rem; margin-bottom: 3rem;">
+                Beyond Limits</p>
+
+            <a href="/polls" class="cta-button"
+                style="background-color: #81c784; color: #05110a; padding: 1.2rem 3rem; font-size: 1.2rem; font-weight: 800; box-shadow: 0 10px 20px rgba(0,0,0,0.4);">
+                Visit the Polls
+            </a>
+        </main>
+
+        <!-- Kaziranga Footer -->
+        <footer class="custom-footer">
+            <div class="footer-container">
+                <div class="footer-top-row">
+                    <div class="footer-brand">
+                        <img src="/static/images/logo.png" alt="Kaziranga Logo" class="footer-logo">
+                        <div class="footer-brand-text">
+                            <h2 class="footer-title">Kaziranga NOW</h2>
+                            <p class="footer-subtitle">Beyond Limit</p>
+                        </div>
+                    </div>
+                    <div class="footer-socials">
+                        <a href="https://www.instagram.com/kaziranga_iitm/" target="_blank" class="social-link" title="Instagram"><i class='bx bxl-instagram'></i></a>
+                        <a href="https://forms.gle/Ac5Zxwn21cRMeEcy8" target="_blank" class="social-link" title="WhatsApp"><i class='bx bxl-whatsapp'></i></a>
+                        <a href="http://www.youtube.com/@KazirangaHouse" target="_blank" class="social-link" title="YouTube"><i class='bx bxl-youtube'></i></a>
+                        <a href="https://www.linkedin.com/company/kaziranga-iitm" target="_blank" class="social-link" title="LinkedIn"><i class='bx bxl-linkedin'></i></a>
+                        <a href="https://linktr.ee/KazirangaHouseBS" target="_blank" class="social-link" title="Linktree"><i class='bx bx-link'></i></a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <div class="footer-copyright">
+                        © 2026 Kaziranga House. All rights reserved.
+                    </div>
+                    <div class="footer-note">
+                        IIT Madras BS Degree <a href="/admin" class="footer-dot-link"><span class="footer-dot"></span></a> Built for the wild ones.
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+</body>
+
+</html>

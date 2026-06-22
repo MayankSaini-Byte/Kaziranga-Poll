@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | Kaziranga House</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+    <!-- Firebase JS SDK (Compat version for simplicity in plain HTML) -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <div class="landing-container">
+        <div class="login-card" id="login-card">
+            <img src="/static/images/logo.png" alt="Logo" style="height: 60px; width: 60px; border-radius: 50%; margin-bottom: 1rem;">
+            <h2>Admin Access</h2>
+            <p>Secure Firebase Login</p>
+            
+            <div id="error-box" class="error-msg">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.25rem;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <span id="error-text"></span>
+            </div>
+
+
+            <form id="email-form">
+                <input type="email" id="email" class="login-input" placeholder="Admin Email" required>
+                <input type="password" id="password" class="login-input" placeholder="Password" required>
+                <button type="submit" id="email-signin-btn" class="cta-button auth-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> Sign in with Email
+                </button>
+            </form>
+            
+            <a href="/" style="display: block; margin-top: 1.5rem; color: var(--text-muted); text-decoration: none; font-size: 0.875rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.25rem;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Firebase using the config injected from Flask backend
+        const firebaseConfig = {{ firebase_config | tojson | safe }};
+        
+        // If config is empty (user hasn't set it in .env), warn them
+        if (!firebaseConfig.apiKey) {
+            document.getElementById('error-box').style.display = 'block';
+            document.getElementById('error-text').innerText = "Firebase Web Config is missing in .env! Authentication will not work.";
+        } else {
+            firebase.initializeApp(firebaseConfig);
+        }
+
+        const auth = firebase.auth();
+
+        const loginCard = document.getElementById('login-card');
+        const errorBox = document.getElementById('error-box');
+        const errorText = document.getElementById('error-text');
+        const emailForm = document.getElementById('email-form');
+        const emailSigninBtn = document.getElementById('email-signin-btn');
+
+        function setSubmitting(isSubmitting) {
+            if (isSubmitting) {
+                loginCard.classList.add('loading');
+                emailSigninBtn.disabled = true;
+                emailSigninBtn.innerHTML = 'Signing in...';
+            } else {
+                loginCard.classList.remove('loading');
+                emailSigninBtn.disabled = false;
+                emailSigninBtn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> Sign in with Email`;
+            }
+        }
+
+        function showError(msg) {
+            errorBox.style.display = 'block';
+            errorText.innerText = msg;
+            setSubmitting(false);
+        }
+
+        async function verifyWithBackend(user) {
+            try {
+                const idToken = await user.getIdToken();
+                const response = await fetch('/api/admin/verify_token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ idToken })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok && data.success) {
+                    window.location.href = '/admin';
+                } else {
+                    // Log them out of Firebase if backend rejects them
+                    await auth.signOut();
+                    showError(data.error || "You are not authorized as an admin.");
+                }
+            } catch (err) {
+                await auth.signOut();
+                showError("Server verification failed.");
+            }
+        }
+
+
+        emailForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if(!firebaseConfig.apiKey) return;
+            
+            errorBox.style.display = 'none';
+            setSubmitting(true);
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const result = await auth.signInWithEmailAndPassword(email, password);
+                await verifyWithBackend(result.user);
+            } catch (error) {
+                showError(error.message);
+            }
+        });
+    </script>
+</body>
+</html>

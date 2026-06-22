@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaziranga House | Active Polls</title>
+    <!-- Use Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Inter:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmxc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</head>
+
+<body class="polls-body">
+    <!-- Navbar -->
+    <header class="polls-header">
+        <a href="/" class="brand" style="text-decoration: none; color: var(--primary);">
+            <img src="/static/images/logo.png" alt="Kaziranga Logo"
+                style="height: 40px; width: auto; border-radius: 50%;">
+            <span>Kaziranga House</span>
+        </a>
+        <a href="https://kaziranga.vercel.app/events" class="main-website-btn" target="_blank">
+            <i class='bx bx-calendar-event'></i> All Sessions
+        </a>
+    </header>
+
+    <div class="polls-layout">
+        <!-- Sidebar -->
+        <aside id="polls-sidebar" class="polls-sidebar">
+            <h3 class="sidebar-title"><i class='bx bx-broadcast'></i> Active Polls</h3>
+            <div id="sidebar-active-polls" class="sidebar-polls-list">
+                <div class="loading-state" style="padding: 1rem; font-size: 0.9rem;">Loading active polls...</div>
+            </div>
+
+            <h3 class="sidebar-title" style="margin-top: 2rem;"><i class='bx bx-history'></i> Past Polls</h3>
+            <div id="sidebar-past-polls" class="sidebar-polls-list">
+                <div class="loading-state" style="padding: 1rem; font-size: 0.9rem;">Loading past polls...</div>
+            </div>
+
+            <h3 class="sidebar-title" style="margin-top: 2rem;"><i class='bx bx-info-circle'></i> Info</h3>
+            <div class="sidebar-info">
+                <p>Select an option to cast your vote. You can change your vote anytime while the poll is active.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="section-header">
+                <h2 style="color: #a5d6a7;"><i class='bx bx-broadcast'></i> Live Polls</h2>
+            </div>
+            <br>
+
+            <div id="active-polls-container" class="active-polls-list">
+                <div class="loading-state">
+                    <i class='bx bx-loader-alt bx-spin'></i>
+                    <p>Loading active polls...</p>
+                </div>
+            </div>
+
+            <div class="section-header collapsible-header" style="margin-top: 3rem; cursor: pointer;" onclick="togglePastPolls()">
+                <h2 style="color: #a5d6a7;">
+                    <i class='bx bx-history'></i> Past Polls 
+                    <i class='bx bx-chevron-down' id="past-polls-chevron" style="transition: transform 0.3s; margin-left: 0.5rem; vertical-align: middle;"></i>
+                </h2>
+            </div>
+            <br>
+
+            <div id="previous-polls-container" class="active-polls-list collapsed">
+                <div class="loading-state">
+                    <p>Loading past polls...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification for Vote Success -->
+    <div id="toast" class="toast hidden">
+        <i class='bx bx-check-circle'></i> <span id="toast-message">Vote cast successfully!</span>
+    </div>
+
+    <!-- Template for an Active Poll Card -->
+    <template id="active-poll-template">
+        <div class="poll-card card w-100 shadow-sm border-0 rounded-4 mb-5 mt-4" style="max-width: 48rem; transition: all 0.3s ease;">
+            <!-- Elevated Image/Header Section -->
+            <div class="poll-card-image-wrapper position-relative mx-4 overflow-hidden rounded-4 text-white shadow d-flex align-items-center justify-content-center" style="height: 14rem; margin-top: -1.5rem; background: linear-gradient(to right, #3b82f6, #2563eb);">
+                <img class="poll-card-image w-100 h-100" style="object-fit: cover; display: none;" src="" alt="Session Banner">
+            </div>
+            
+            <div class="card-body p-4">
+                <!-- YouTube/Media Button directly below the image for past sessions -->
+                <div class="past-session-media-link" style="display: none; margin-bottom: 1rem;"></div>
+
+                <div class="poll-card-meta d-flex justify-content-between align-items-center mb-3">
+                    <span class="poll-badge"></span>
+                </div>
+
+                <div class="poll-card-header mb-2">
+                    <h5 class="poll-title fs-4 fw-semibold text-dark mb-0" style="font-family: var(--font-body);"></h5>
+                </div>
+
+                <div class="poll-speaker-pill mb-3 text-secondary" style="display: none;">
+                    <i class='bx bx-user me-1'></i> <span class="speaker-name"></span>
+                </div>
+
+                <div class="poll-options d-flex flex-column gap-3 w-100">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <div class="poll-actions card-footer bg-transparent border-0 p-4 pt-0 d-flex gap-2 flex-wrap">
+                <!-- Links injected here (Share, Watch Live, Join Session) -->
+            </div>
+        </div>
+    </template>
+
+    <!-- JS Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- Kaziranga Footer -->
+    <footer class="custom-footer">
+        <div class="footer-container">
+            <div class="footer-top-row">
+                <div class="footer-brand">
+                    <img src="/static/images/logo.png" alt="Kaziranga Logo" class="footer-logo">
+                    <div class="footer-brand-text">
+                        <h2 class="footer-title">Kaziranga NOW</h2>
+                        <p class="footer-subtitle">Beyond Limit</p>
+                    </div>
+                </div>
+                <div class="footer-socials">
+                    <a href="https://www.instagram.com/kaziranga_iitm/" target="_blank" class="social-link" title="Instagram"><i class='bx bxl-instagram'></i></a>
+                    <a href="https://forms.gle/Ac5Zxwn21cRMeEcy8" target="_blank" class="social-link" title="WhatsApp"><i class='bx bxl-whatsapp'></i></a>
+                    <a href="http://www.youtube.com/@KazirangaHouse" target="_blank" class="social-link" title="YouTube"><i class='bx bxl-youtube'></i></a>
+                    <a href="https://www.linkedin.com/company/kaziranga-iitm" target="_blank" class="social-link" title="LinkedIn"><i class='bx bxl-linkedin'></i></a>
+                    <a href="https://linktr.ee/KazirangaHouseBS" target="_blank" class="social-link" title="Linktree"><i class='bx bx-link'></i></a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-copyright">
+                    © 2026 Kaziranga House. All rights reserved.
+                </div>
+                <div class="footer-note">
+                    IIT Madras BS Degree <a href="/admin" class="footer-dot-link"><span class="footer-dot"></span></a> Built for the wild ones.
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
